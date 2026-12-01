@@ -1,65 +1,85 @@
 "use client";
 
-import {usePuterStore} from "~/lib/puter";
-import {useEffect} from "react";
-import {useLocation, useNavigate} from "react-router";
+import { Loader2, LogIn, LogOut } from "lucide-react";
+import { useEffect } from "react";
+import { useLocation, useNavigate } from "react-router";
+import BrandLogo from "~/components/BrandLogo";
+import { usePuterStore } from "~/lib/puter";
 
-export const meta = () => ([
-    { title: 'Log In — Resumind' },
-    { name: 'description', content: 'Log in to Resumind to access your AI-analyzed resumes, ATS scores, and improvement suggestions.' },
-    { name: 'robots', content: 'noindex, nofollow' },
-    { property: 'og:title',       content: 'Log In — Resumind' },
-    { property: 'og:description', content: 'Access your AI resume analysis dashboard on Resumind.' },
-    { property: 'og:type',        content: 'website' },
-])
+export const meta = () => [
+  { title: "Log In — Rubric" },
+  {
+    name: "description",
+    content:
+      "Log in to Rubric to access your AI-analyzed resumes, ATS scores, and improvement suggestions.",
+  },
+  { name: "robots", content: "noindex, nofollow" },
+  { property: "og:title", content: "Log In — Rubric" },
+  {
+    property: "og:description",
+    content: "Access your AI resume analysis dashboard on Rubric.",
+  },
+  { property: "og:type", content: "website" },
+];
 
 const Auth = () => {
-    const { isLoading, auth } = usePuterStore();
-    const location = useLocation();
-    const next = location.search.split('next=')[1];
-    const navigate = useNavigate();
+  const { isLoading, auth } = usePuterStore();
+  const location = useLocation();
+  const next = location.search.split("next=")[1] || "/";
+  const navigate = useNavigate();
 
-    useEffect(() => {
-        if(auth.isAuthenticated) navigate(next);
-    }, [auth.isAuthenticated, next])
+  useEffect(() => {
+    if (auth.isAuthenticated) navigate(next);
+  }, [auth.isAuthenticated, next]);
 
-    return (
-        <main className="bg-gradient min-h-screen flex items-center justify-center">
-            <div className="shadow-xl shadow-black/10 rounded-3xl border border-[#D4D4D4]">
-                <section className="flex flex-col gap-8 bg-white rounded-3xl p-12">
-                    <div className="flex flex-col items-center gap-3 text-center">
-                        {/* Logo mark */}
-                        <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-[#DC001A] shadow-md mb-2">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M9 12h6M9 8h6M9 16h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                            </svg>
-                        </div>
-                        <h1 className="!text-5xl !text-[#111111]">Welcome</h1>
-                        <h2 className="!text-lg !text-[#888888] font-normal">Log in to continue your job journey</h2>
-                    </div>
-                    <div>
-                        {isLoading ? (
-                            <button className="auth-button animate-pulse">
-                                <p>Signing you in...</p>
-                            </button>
-                        ) : (
-                            <>
-                                {auth.isAuthenticated ? (
-                                    <button className="auth-button" onClick={auth.signOut}>
-                                        <p>Log Out</p>
-                                    </button>
-                                ) : (
-                                    <button className="auth-button" onClick={auth.signIn}>
-                                        <p>Log In with Puter</p>
-                                    </button>
-                                )}
-                            </>
-                        )}
-                    </div>
-                </section>
-            </div>
-        </main>
-    )
-}
+  return (
+    <main className="flex-1 bg-surface-page flex items-center justify-center px-4 py-10 sm:py-14">
+      <div className="w-full max-w-md bg-surface-card rounded-2xl border border-border-default shadow-xs p-6 sm:p-8 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]">
+        <section className="flex flex-col gap-6">
+          <div className="flex flex-col items-center gap-3 text-center">
+            <BrandLogo size="lg" variant="tile" className="mb-1" />
+            <h1 className="text-2xl sm:text-3xl font-semibold text-dark-300">
+              Sign in to Rubric
+            </h1>
+            <h2 className="text-sm sm:text-base font-normal text-brand-gray">
+              Sign in with Puter to access your saved resume analyses
+            </h2>
+          </div>
 
-export default Auth
+          <div className="w-full">
+            {isLoading ? (
+              <button
+                type="button"
+                disabled
+                className="auth-button opacity-85 cursor-wait"
+              >
+                <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} aria-hidden="true" />
+                <span>Signing you in</span>
+              </button>
+            ) : auth.isAuthenticated ? (
+              <button
+                type="button"
+                className="auth-button"
+                onClick={auth.signOut}
+              >
+                <LogOut className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                <span>Log Out</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="auth-button"
+                onClick={auth.signIn}
+              >
+                <LogIn className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                <span>Log In with Puter</span>
+              </button>
+            )}
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+};
+
+export default Auth;

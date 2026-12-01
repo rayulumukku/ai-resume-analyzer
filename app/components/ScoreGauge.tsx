@@ -1,65 +1,66 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useTheme } from "~/theme/ThemeContext";
+
+const ARC_RADIUS = 40;
+const ARC_LENGTH = Math.PI * ARC_RADIUS;
 
 const ScoreGauge = ({ score = 75 }: { score: number }) => {
-    const [pathLength, setPathLength] = useState(0);
-    const pathRef = useRef<SVGPathElement>(null);
+  const { colors } = useTheme();
+  const clampedScore = Math.max(
+    0,
+    Math.min(100, Math.round(Number.isFinite(score) ? score : 0))
+  );
+  const percentage = clampedScore / 100;
+  const dashOffset = ARC_LENGTH * (1 - percentage);
 
-    const percentage = score / 100;
+  return (
+    <div
+      className="flex flex-col items-center shrink-0"
+      role="img"
+      aria-label={`Overall resume score ${clampedScore} out of 100`}
+    >
+      <div className="relative w-40 h-[92px]">
+        <svg viewBox="0 0 100 58" className="w-full h-full overflow-visible">
+          <path
+            d="M10,48 A40,40 0 0,1 90,48"
+            fill="none"
+            stroke={colors.surface.track}
+            strokeWidth="10"
+            strokeLinecap="round"
+            className="transition-[stroke] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          />
 
-    useEffect(() => {
-        if (pathRef.current) {
-            setPathLength(pathRef.current.getTotalLength());
-        }
-    }, []);
+          <path
+            d="M10,48 A40,40 0 0,1 90,48"
+            fill="none"
+            stroke={colors.brand.primary}
+            strokeOpacity={clampedScore === 0 ? 0 : 1}
+            strokeWidth="10"
+            strokeLinecap="round"
+            strokeDasharray={ARC_LENGTH}
+            strokeDashoffset={dashOffset}
+            className="transition-[stroke-dashoffset,stroke,stroke-opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          />
+        </svg>
 
-    return (
-        <div className="flex flex-col items-center">
-            <div className="relative w-40 h-20">
-                <svg viewBox="0 0 100 50" className="w-full h-full">
-                    <defs>
-                        <linearGradient
-                            id="gaugeGradient"
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="0%"
-                        >
-                            <stop offset="0%" stopColor="#DC001A" />
-                            <stop offset="100%" stopColor="#888888" />
-                        </linearGradient>
-                    </defs>
-
-                    {/* Background arc */}
-                    <path
-                        d="M10,50 A40,40 0 0,1 90,50"
-                        fill="none"
-                        stroke="#E8E8E8"
-                        strokeWidth="10"
-                        strokeLinecap="round"
-                    />
-
-                    {/* Foreground arc */}
-                    <path
-                        ref={pathRef}
-                        d="M10,50 A40,40 0 0,1 90,50"
-                        fill="none"
-                        stroke="url(#gaugeGradient)"
-                        strokeWidth="10"
-                        strokeLinecap="round"
-                        strokeDasharray={pathLength}
-                        strokeDashoffset={pathLength * (1 - percentage)}
-                    />
-                </svg>
-
-                <div className="absolute inset-0 flex flex-col items-center justify-center pt-2">
-                    <div className="text-xl font-bold text-[#111111] pt-4 leading-none">{score}</div>
-                    <div className="text-[10px] text-[#888888] font-medium">/100</div>
-                </div>
-            </div>
+        <div className="absolute inset-0 flex flex-col items-center justify-end pb-2 tabular-nums">
+          <div
+            className="text-2xl font-semibold leading-none"
+            style={{ color: colors.text.primary }}
+          >
+            {clampedScore}
+          </div>
+          <div
+            className="text-[11px] font-medium mt-0.5"
+            style={{ color: colors.text.muted }}
+          >
+            /100
+          </div>
         </div>
-    );
+      </div>
+    </div>
+  );
 };
 
-export default ScoreGauge;
+export default ScoreGauge;

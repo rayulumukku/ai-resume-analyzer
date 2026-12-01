@@ -1,65 +1,59 @@
 "use client";
 
+import { Home, Upload } from "lucide-react";
 import { Link } from "react-router";
 import Navbar from "~/components/Navbar";
 
 export const meta = () => [
-  { title: "404 Page Not Found — Resumind" },
-  { name: "description", content: "The page you are looking for does not exist." },
+  { title: "404 Page Not Found — Rubric" },
+  {
+    name: "description",
+    content: "The page you are looking for does not exist.",
+  },
   { name: "robots", content: "noindex, follow" },
 ];
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#F5F5F5] flex flex-col justify-between">
+    <div className="flex-1 bg-surface-page flex flex-col">
       <Navbar />
 
-      <main className="flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
-        {/* Large 404 badge */}
-        <div className="relative mb-6">
+      <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-16 text-center">
+        <div className="mb-6 flex flex-col items-center gap-2">
           <span
-            className="text-9xl max-md:text-7xl font-extrabold text-[#111111] tracking-tighter opacity-90 select-none"
-            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            className="text-7xl sm:text-9xl font-semibold tabular-nums text-dark-300 tracking-tight select-none"
+            style={{ fontFamily: "var(--font-display)" }}
           >
             404
           </span>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="bg-[#DC001A] text-white text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-lg shadow-[#DC001A]/30">
-              Page Not Found
-            </span>
-          </div>
+          <span className="bg-brand-red text-white text-xs font-medium px-3 py-1 rounded-md">
+            Page not found
+          </span>
         </div>
 
-        <h1
-          className="text-3xl max-md:text-2xl font-bold text-[#111111] mb-3 max-w-md"
-          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        >
+        <h1 className="text-2xl sm:text-3xl font-semibold text-dark-300 mb-3 max-w-md">
           Lost your way?
         </h1>
 
-        <p className="text-[#888888] text-base max-w-md mb-8 leading-relaxed">
-          The page you are looking for doesn’t exist or has been moved to a new URL.
+        <p className="text-brand-gray text-sm sm:text-base max-w-md mb-8 leading-relaxed">
+          The page you are looking for does not exist or has been moved to a new
+          URL
         </p>
 
-        {/* Action buttons */}
-        <div className="flex items-center gap-4 max-sm:flex-col w-full justify-center">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-sm sm:max-w-none">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 bg-[#DC001A] hover:bg-[#b50015] text-white font-bold px-7 py-3 rounded-xl text-sm transition-all shadow-md shadow-[#DC001A]/20"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-red hover:bg-brand-red-hover text-white font-semibold px-6 py-3 rounded-lg text-sm transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/40 focus-visible:ring-offset-2 active:scale-[0.98]"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <Home className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             Back to Home
           </Link>
 
           <Link
             to="/upload"
-            className="inline-flex items-center gap-2 bg-white hover:bg-[#EBEBEB] text-[#111111] border border-[#D4D4D4] font-semibold px-7 py-3 rounded-xl text-sm transition-all shadow-sm"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-surface-card hover:bg-surface-muted text-dark-300 border border-border-default font-medium px-6 py-3 rounded-lg text-sm transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/40 active:scale-[0.98]"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M12 16V8m0 0l-3 3m3-3l3 3M5 20h14" stroke="#111111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <Upload className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             Upload Resume
           </Link>
         </div>

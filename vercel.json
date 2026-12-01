@@ -9,12 +9,32 @@
       "destination": "/images/$1"
     },
     {
-      "source": "/projects/ai-resume-analyzer/icons/(.*)",
-      "destination": "/icons/$1"
-    },
-    {
       "source": "/projects/ai-resume-analyzer/(favicon.ico)",
       "destination": "/favicon.ico"
+    },
+    {
+      "source": "/projects/ai-resume-analyzer/(favicon.svg)",
+      "destination": "/favicon.svg"
+    },
+    {
+      "source": "/projects/ai-resume-analyzer/(apple-touch-icon.png)",
+      "destination": "/apple-touch-icon.png"
+    },
+    {
+      "source": "/projects/ai-resume-analyzer/(icon-192.png)",
+      "destination": "/icon-192.png"
+    },
+    {
+      "source": "/projects/ai-resume-analyzer/(icon-512.png)",
+      "destination": "/icon-512.png"
+    },
+    {
+      "source": "/projects/ai-resume-analyzer/(site.webmanifest)",
+      "destination": "/site.webmanifest"
+    },
+    {
+      "source": "/projects/ai-resume-analyzer/(logo.svg)",
+      "destination": "/logo.svg"
     },
     {
       "source": "/projects/ai-resume-analyzer/(robots.txt)",

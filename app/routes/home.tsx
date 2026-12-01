@@ -1,12 +1,15 @@
 "use client";
 
-import type { Route } from "./+types/home";
+import { BarChart3, Bot, Plus, Target, Upload } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import Navbar from "~/components/Navbar";
 import ResumeCard from "~/components/ResumeCard";
+import ScanLoader from "~/components/ScanLoader";
 import { usePuterStore } from "~/lib/puter";
-import { Link, useNavigate } from "react-router";
-import { useEffect, useState } from "react";
-import { Target, Bot, BarChart3 } from "lucide-react";
+import { THEME_COLORS } from "~/theme/colors";
+import { useTheme } from "~/theme/ThemeContext";
+import type { Route } from "./+types/home";
 
 export const links = () => [
   {
@@ -18,44 +21,72 @@ export const links = () => [
 export function meta({}: Route.MetaArgs) {
   return [
     { name: "robots", content: "index, follow" },
-    { title: "Resumind — AI Resume Analyzer" },
+    { title: "Rubric — AI Resume Analyzer" },
     {
       name: "description",
       content:
-        "Resumind is a free AI-powered resume analyzer. Upload your resume and instantly get an ATS compatibility score, keyword analysis, and actionable improvement suggestions.",
+        "Rubric is a free AI-powered resume analyzer. Upload your resume and instantly get an ATS compatibility score, keyword analysis, and actionable improvement suggestions.",
     },
     { name: "author", content: "Rayulu Mukku" },
-    { name: "theme-color", content: "#DC001A" },
+    { name: "theme-color", content: THEME_COLORS.brand.primary },
     /* OG */
-    { property: "og:site_name",   content: "Resumind" },
-    { property: "og:type",        content: "website" },
-    { property: "og:url",         content: "https://rayulumukku.com/projects/ai-resume-analyzer/" },
-    { property: "og:title",       content: "Resumind — AI Resume Analyzer" },
-    { property: "og:description", content: "Upload your resume and get an ATS score, AI feedback, and improvement tips — instantly." },
-    { property: "og:image",       content: "https://rayulumukku.com/projects/ai-resume-analyzer/images/resume_01.png" },
+    { property: "og:site_name", content: "Rubric" },
+    { property: "og:type", content: "website" },
+    {
+      property: "og:url",
+      content: "https://rayulumukku.com/projects/ai-resume-analyzer/",
+    },
+    { property: "og:title", content: "Rubric — AI Resume Analyzer" },
+    {
+      property: "og:description",
+      content:
+        "Upload your resume and get an ATS score, AI feedback, and improvement tips — instantly.",
+    },
+    {
+      property: "og:image",
+      content:
+        "https://rayulumukku.com/projects/ai-resume-analyzer/images/resume_01.png",
+    },
     /* Twitter */
-    { name: "twitter:card",        content: "summary_large_image" },
-    { name: "twitter:title",       content: "Resumind — AI Resume Analyzer" },
-    { name: "twitter:description", content: "Upload your resume and get an ATS score, AI feedback, and improvement tips — instantly." },
-    { name: "twitter:image",       content: "https://rayulumukku.com/projects/ai-resume-analyzer/images/resume_01.png" },
-    { name: "twitter:creator",     content: "@rayulumukku" },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: "Rubric — AI Resume Analyzer" },
+    {
+      name: "twitter:description",
+      content:
+        "Upload your resume and get an ATS score, AI feedback, and improvement tips — instantly.",
+    },
+    { name: "twitter:image", content: "https://rayulumukku.com/projects/ai-resume-analyzer/images/resume_01.png" },
+    { name: "twitter:creator", content: "@rayulumukku" },
   ];
 }
 
 const features = [
-  { icon: Target,    label: "ATS Score",   desc: "See how well you pass applicant tracking filters" },
-  { icon: Bot,       label: "AI Feedback", desc: "Detailed, actionable improvement suggestions" },
-  { icon: BarChart3, label: "Job Match",   desc: "Compare your resume against any job description" },
+  {
+    icon: Target,
+    label: "ATS Score",
+    desc: "See how well you pass applicant tracking filters",
+  },
+  {
+    icon: Bot,
+    label: "AI Feedback",
+    desc: "Detailed, actionable improvement suggestions",
+  },
+  {
+    icon: BarChart3,
+    label: "Job Match",
+    desc: "Compare your resume against any job description",
+  },
 ];
 
 const mockBars = [
   { label: "ATS Compatibility", pct: 92 },
-  { label: "Content Quality",   pct: 85 },
-  { label: "Structure",         pct: 78 },
+  { label: "Content Quality", pct: 85 },
+  { label: "Structure", pct: 78 },
 ];
 
 export default function Home() {
   const { auth, kv } = usePuterStore();
+  const { colors } = useTheme();
   const navigate = useNavigate();
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [loadingResumes, setLoadingResumes] = useState(false);
@@ -74,159 +105,182 @@ export default function Home() {
     loadResumes();
   }, []);
 
-  const isEmpty   = !loadingResumes && resumes.length === 0;
-  const hasItems  = !loadingResumes && resumes.length > 0;
+  const isEmpty = !loadingResumes && resumes.length === 0;
+  const hasItems = !loadingResumes && resumes.length > 0;
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] flex flex-col">
+    <div className="flex-1 bg-surface-page flex flex-col">
       <Navbar />
 
-      {/* ── Loading ── */}
+      {/* Loading */}
       {loadingResumes && (
-        <div className="flex flex-1 items-center justify-center">
-          <img src="/images/resume-scan-2.gif" className="w-[200px]" alt="loading" />
+        <div className="flex-1 flex items-center justify-center px-4">
+          <ScanLoader
+            title="Loading your resumes"
+            subtitle="Retrieving your saved evaluations"
+          />
         </div>
       )}
 
-      {/* ══════════════════════════════════════════
-          EMPTY STATE — split-hero layout
-      ══════════════════════════════════════════ */}
+      {/* Empty state — balanced responsive split hero */}
       {isEmpty && (
-        <section className="flex flex-1 max-lg:flex-col">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 flex items-center">
+          <section className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left — text + CTA + feature cards */}
+            <div className="lg:col-span-7 flex flex-col items-start">
+              <h1 className="text-3xl sm:text-5xl font-semibold text-dark-300 leading-tight mb-4 max-w-xl">
+                Track your applications &amp; resume ratings
+              </h1>
 
-          {/* Left — text + CTA */}
-          <div className="flex-1 flex flex-col justify-center px-16 max-md:px-8 py-16 max-lg:py-12">
+              <p className="text-brand-gray text-base sm:text-lg leading-relaxed mb-6 max-w-lg">
+                Upload your resume to get an ATS compatibility score, keyword
+                review, and tailored improvement suggestions
+              </p>
 
-            <h1
-              className="text-5xl max-md:text-4xl font-extrabold text-[#111111] leading-[1.15] mb-5 max-w-lg"
-              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-            >
-              Track Your Applications &amp; Resume Ratings
-            </h1>
+              <Link
+                to="/upload"
+                id="hero-upload-btn"
+                className="inline-flex items-center justify-center gap-2 bg-brand-red hover:bg-brand-red-hover text-white font-semibold px-6 py-3 rounded-lg w-full sm:w-fit text-sm sm:text-base transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/40 focus-visible:ring-offset-2 active:scale-[0.98]"
+              >
+                <Upload className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                Upload Your First Resume
+              </Link>
 
-            <p className="text-[#888888] text-lg leading-relaxed mb-10 max-w-md">
-              Upload your resume and instantly get an ATS score, AI feedback, and personalised improvement tips — in seconds.
-            </p>
-
-            <Link
-              to="/upload"
-              id="hero-upload-btn"
-              className="inline-flex items-center gap-2.5 bg-[#DC001A] hover:bg-[#b50015] text-white font-bold px-8 py-4 rounded-xl w-fit text-base transition-colors shadow-lg shadow-[#DC001A]/25"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path d="M12 16V8m0 0l-3 3m3-3l3 3M5 20h14" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              Upload Your First Resume
-            </Link>
-
-            {/* Feature pills */}
-            <div className="flex flex-col gap-3 mt-12">
-              {features.map((f) => (
-                <div key={f.label} className="flex items-center gap-3 bg-white border border-[#D4D4D4] rounded-xl px-4 py-3 shadow-sm max-w-sm">
-                  <div className="w-9 h-9 rounded-lg bg-[#DC001A]/10 flex items-center justify-center shrink-0">
-                    <f.icon size={18} className="text-[#DC001A]" />
-                  </div>
-                  <div>
-                    <p className="text-[#111111] text-sm font-bold">{f.label}</p>
-                    <p className="text-[#888888] text-xs">{f.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right — dark accent panel */}
-          <div className="w-[440px] max-lg:w-full bg-[#111111] flex flex-col justify-center items-center p-12 max-md:p-8 relative overflow-hidden">
-            {/* Decorative rings */}
-            <div className="absolute top-0 right-0 w-48 h-48 rounded-full border border-[#DC001A]/15 translate-x-1/3 -translate-y-1/3" />
-            <div className="absolute bottom-0 left-0 w-32 h-32 rounded-full border border-white/8 -translate-x-1/3 translate-y-1/3" />
-            <div className="absolute inset-0 bg-[#DC001A]/3" />
-
-            <div className="relative z-10 w-full max-w-xs">
-              <p className="text-[#888888] text-xs uppercase tracking-widest font-bold mb-4">Sample Report Preview</p>
-
-              {/* Score card */}
-              <div className="bg-[#1a1a1a] rounded-2xl p-6 border border-white/10 mb-4">
-                <p className="text-[#888888] text-xs uppercase tracking-widest mb-2">Overall Score</p>
-                <div className="flex items-end gap-2 mb-6">
-                  <span
-                    className="text-[#DC001A] text-6xl font-extrabold leading-none"
-                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+              {/* Feature cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8 w-full">
+                {features.map((f) => (
+                  <div
+                    key={f.label}
+                    className="flex flex-col gap-2 bg-surface-card border border-border-default rounded-xl p-4 shadow-xs"
                   >
-                    87
-                  </span>
-                  <span className="text-[#555555] text-2xl mb-2">/100</span>
-                </div>
-
-                <div className="space-y-3.5">
-                  {mockBars.map((b) => (
-                    <div key={b.label}>
-                      <div className="flex justify-between text-xs text-[#888888] mb-1.5">
-                        <span>{b.label}</span>
-                        <span className="text-white font-semibold">{b.pct}%</span>
-                      </div>
-                      <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#DC001A] rounded-full"
-                          style={{ width: `${b.pct}%` }}
-                        />
-                      </div>
+                    <f.icon
+                      className="w-4 h-4 shrink-0"
+                      strokeWidth={1.5}
+                      style={{ color: colors.text.secondary }}
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="text-dark-300 text-sm font-semibold">{f.label}</p>
+                      <p className="text-brand-gray text-xs leading-relaxed mt-1">
+                        {f.desc}
+                      </p>
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Tags */}
-              <div className="flex flex-wrap gap-2">
-                {["Strong Keywords", "Good Format", "Add Metrics"].map((t) => (
-                  <span key={t} className="text-[10px] font-bold uppercase tracking-wider text-[#888888] border border-white/10 rounded-full px-3 py-1">
-                    {t}
-                  </span>
+                  </div>
                 ))}
               </div>
             </div>
-          </div>
 
-        </section>
+            {/* Right — dark preview panel */}
+            <div className="lg:col-span-5">
+              <div
+                className="w-full rounded-2xl p-6 sm:p-8 border"
+                style={{
+                  backgroundColor: colors.brand.dark,
+                  borderColor: colors.border.dark,
+                }}
+              >
+                <p className="text-brand-on-dark-muted text-xs font-medium mb-4">
+                  Sample report preview
+                </p>
+
+                <div
+                  className="rounded-xl p-5 sm:p-6 border mb-4"
+                  style={{
+                    backgroundColor: colors.brand.darkElevated,
+                    borderColor: colors.border.dark,
+                  }}
+                >
+                  <p className="text-brand-on-dark-muted text-xs font-medium mb-2">
+                    Overall score
+                  </p>
+                  <div className="flex items-end gap-2 mb-6 tabular-nums">
+                    <span
+                      className="text-5xl sm:text-6xl font-semibold leading-none"
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        color: colors.brand.primary,
+                      }}
+                    >
+                      87
+                    </span>
+                    <span className="text-brand-on-dark-muted text-xl sm:text-2xl mb-1">
+                      /100
+                    </span>
+                  </div>
+
+                  <div className="space-y-3">
+                    {mockBars.map((b) => (
+                      <div key={b.label}>
+                        <div className="flex justify-between text-xs text-brand-on-dark-muted mb-2">
+                          <span>{b.label}</span>
+                          <span className="text-white font-medium tabular-nums">
+                            {b.pct}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            style={{
+                              width: `${b.pct}%`,
+                              backgroundColor: colors.brand.primary,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {["Strong keywords", "Clear format", "Add metrics"].map(
+                    (t) => (
+                      <span
+                        key={t}
+                        className="text-xs font-medium text-brand-on-dark-muted border rounded-md px-2.5 py-1"
+                        style={{ borderColor: colors.border.dark }}
+                      >
+                        {t}
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
       )}
 
-      {/* ══════════════════════════════════════════
-          HAS RESUMES STATE
-      ══════════════════════════════════════════ */}
+      {/* Has resumes state */}
       {hasItems && (
-        <section className="flex-1 px-10 max-md:px-4 py-10">
-          {/* Page header bar */}
-          <div className="flex items-center justify-between mb-8 pb-5 border-b-2 border-[#D4D4D4]">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h1
-                className="text-3xl font-extrabold text-[#111111]"
-                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-              >
+              <h1 className="text-2xl sm:text-3xl font-semibold text-dark-300">
                 Your Resumes
               </h1>
-              <p className="text-[#888888] text-sm mt-1">
-                {resumes.length} resume{resumes.length !== 1 ? "s" : ""} uploaded — click any card to view the full report
+              <p className="text-brand-gray text-sm mt-1 tabular-nums">
+                {resumes.length} resume{resumes.length !== 1 ? "s" : ""} uploaded
+                — select any card to open the full report
               </p>
             </div>
             <Link
               to="/upload"
               id="add-resume-btn"
-              className="inline-flex items-center gap-2 bg-[#DC001A] hover:bg-[#b50015] text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-colors shadow-md shadow-[#DC001A]/20"
+              className="inline-flex items-center justify-center gap-2 bg-brand-red hover:bg-brand-red-hover text-white text-sm font-semibold px-4 py-2 rounded-lg transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/40 focus-visible:ring-offset-2 active:scale-[0.98] w-full sm:w-auto shrink-0"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M12 5v14M5 12h14" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
-              </svg>
+              <Plus className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               New Resume
             </Link>
           </div>
 
-          {/* Cards grid */}
+          <div className="h-px w-full bg-border-default mb-8" />
+
           <div className="resumes-section">
             {resumes.map((resume) => (
               <ResumeCard key={resume.id} resume={resume} />
             ))}
           </div>
-        </section>
+        </main>
       )}
     </div>
   );

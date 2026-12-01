@@ -1,55 +1,68 @@
+"use client";
+
+import { useTheme } from "~/theme/ThemeContext";
+
 const ScoreCircle = ({ score = 75 }: { score: number }) => {
-    const radius = 40;
-    const stroke = 8;
-    const normalizedRadius = radius - stroke / 2;
-    const circumference = 2 * Math.PI * normalizedRadius;
-    const progress = score / 100;
-    const strokeDashoffset = circumference * (1 - progress);
+  const { colors } = useTheme();
+  const clampedScore = Math.max(
+    0,
+    Math.min(100, Math.round(Number.isFinite(score) ? score : 0))
+  );
 
-    return (
-        <div className="relative w-[100px] h-[100px]">
-            <svg
-                height="100%"
-                width="100%"
-                viewBox="0 0 100 100"
-                className="transform -rotate-90"
-            >
-                {/* Background circle */}
-                <circle
-                    cx="50"
-                    cy="50"
-                    r={normalizedRadius}
-                    stroke="#E8E8E8"
-                    strokeWidth={stroke}
-                    fill="transparent"
-                />
-                {/* Partial circle with gradient */}
-                <defs>
-                    <linearGradient id="grad" x1="1" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#DC001A" />
-                        <stop offset="100%" stopColor="#888888" />
-                    </linearGradient>
-                </defs>
-                <circle
-                    cx="50"
-                    cy="50"
-                    r={normalizedRadius}
-                    stroke="url(#grad)"
-                    strokeWidth={stroke}
-                    fill="transparent"
-                    strokeDasharray={circumference}
-                    strokeDashoffset={strokeDashoffset}
-                    strokeLinecap="round"
-                />
-            </svg>
+  const radius = 40;
+  const stroke = 8;
+  const normalizedRadius = radius - stroke / 2;
+  const circumference = 2 * Math.PI * normalizedRadius;
+  const progress = clampedScore / 100;
+  const strokeDashoffset = circumference * (1 - progress);
 
-            {/* Score text */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-bold text-sm text-[#111111]">{`${score}`}</span>
-                <span className="text-[9px] text-[#888888] font-medium">/100</span>
-            </div>
-        </div>
-    );
+  return (
+    <div
+      className="relative w-[88px] h-[88px] sm:w-[96px] sm:h-[96px] shrink-0"
+      role="img"
+      aria-label={`Score ${clampedScore} out of 100`}
+    >
+      <svg height="100%" width="100%" viewBox="0 0 100 100" className="-rotate-90">
+        <circle
+          cx="50"
+          cy="50"
+          r={normalizedRadius}
+          stroke={colors.surface.track}
+          strokeWidth={stroke}
+          fill="transparent"
+          className="transition-[stroke] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          r={normalizedRadius}
+          stroke={colors.brand.primary}
+          strokeOpacity={clampedScore === 0 ? 0 : 1}
+          strokeWidth={stroke}
+          fill="transparent"
+          strokeDasharray={circumference}
+          strokeDashoffset={strokeDashoffset}
+          strokeLinecap="round"
+          className="transition-[stroke-dashoffset,stroke,stroke-opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        />
+      </svg>
+
+      <div className="absolute inset-0 flex flex-col items-center justify-center tabular-nums">
+        <span
+          className="font-semibold text-sm sm:text-base leading-none"
+          style={{ color: colors.text.primary }}
+        >
+          {clampedScore}
+        </span>
+        <span
+          className="text-[11px] font-medium mt-0.5"
+          style={{ color: colors.text.muted }}
+        >
+          /100
+        </span>
+      </div>
+    </div>
+  );
 };
 
-export default ScoreCircle;
+export default ScoreCircle;

@@ -1,5 +1,7 @@
 "use client";
 
+import { Home, Upload } from "lucide-react";
+import { useEffect } from "react";
 import {
   isRouteErrorResponse,
   Link,
@@ -9,19 +11,33 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
-
+import Footer from "~/components/Footer";
+import Navbar from "~/components/Navbar";
+import { usePuterStore } from "~/lib/puter";
+import { THEME_COLORS, toCssVars } from "~/theme/colors";
+import { ThemeProvider } from "~/theme/ThemeContext";
 import type { Route } from "./+types/root";
 import "./app.css";
-import {usePuterStore} from "~/lib/puter";
-import {useEffect} from "react";
-import Navbar from "~/components/Navbar";
-
 
 export const links: Route.LinksFunction = () => [
   {
     rel: "icon",
     type: "image/x-icon",
+    sizes: "48x48",
     href: "/projects/ai-resume-analyzer/favicon.ico",
+  },
+  {
+    rel: "icon",
+    type: "image/svg+xml",
+    href: "/projects/ai-resume-analyzer/favicon.svg",
+  },
+  {
+    rel: "apple-touch-icon",
+    href: "/projects/ai-resume-analyzer/apple-touch-icon.png",
+  },
+  {
+    rel: "manifest",
+    href: "/projects/ai-resume-analyzer/site.webmanifest",
   },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   {
@@ -31,27 +47,27 @@ export const links: Route.LinksFunction = () => [
   },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap",
   },
 ];
 
 export const meta: Route.MetaFunction = () => [
   { charSet: "utf-8" },
   { name: "viewport", content: "width=device-width, initial-scale=1" },
-  { title: "Resumind — AI Resume Analyzer" },
+  { title: "Rubric — AI Resume Analyzer" },
   {
     name: "description",
     content:
-      "Resumind is a free AI-powered resume analyzer. Get your ATS compatibility score, keyword analysis, and actionable improvement tips in seconds.",
+      "Rubric is a free AI-powered resume analyzer. Get your ATS compatibility score, keyword analysis, and actionable improvement tips in seconds.",
   },
   { name: "author", content: "Rayulu Mukku" },
-  { name: "theme-color", content: "#DC001A" },
+  { name: "theme-color", content: THEME_COLORS.brand.primary },
   { name: "robots", content: "index, follow" },
 
   /* Open Graph */
-  { property: "og:type",        content: "website" },
-  { property: "og:site_name",   content: "Resumind" },
-  { property: "og:title",       content: "Resumind — AI Resume Analyzer" },
+  { property: "og:type", content: "website" },
+  { property: "og:site_name", content: "Rubric" },
+  { property: "og:title", content: "Rubric — AI Resume Analyzer" },
   {
     property: "og:description",
     content:
@@ -63,25 +79,29 @@ export const meta: Route.MetaFunction = () => [
   },
 
   /* Twitter Card */
-  { name: "twitter:card",        content: "summary_large_image" },
-  { name: "twitter:title",       content: "Resumind — AI Resume Analyzer" },
+  { name: "twitter:card", content: "summary_large_image" },
+  { name: "twitter:title", content: "Rubric — AI Resume Analyzer" },
   {
     name: "twitter:description",
     content:
       "Free AI-powered resume analyzer. ATS score, keyword analysis, and improvement tips — instantly.",
   },
-  { name: "twitter:creator",     content: "@rayulumukku" },
+  { name: "twitter:creator", content: "@rayulumukku" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { init } = usePuterStore();
 
   useEffect(() => {
-    init()
+    init();
   }, [init]);
 
   return (
-    <html lang="en" suppressHydrationWarning={true}>
+    <html
+      lang="en"
+      suppressHydrationWarning={true}
+      style={toCssVars(THEME_COLORS) as React.CSSProperties}
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -93,48 +113,40 @@ export function Layout({ children }: { children: React.ReactNode }) {
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebApplication",
-              "@id": "https://rayulumukku.com/projects/ai-resume-analyzer/#application",
-              "name": "AI Resume Analyzer",
-              "url": "https://rayulumukku.com/projects/ai-resume-analyzer/",
-              "description": "An AI-powered resume analyzer that evaluates ATS compatibility, identifies resume weaknesses, and provides actionable suggestions for improvement.",
-              "applicationCategory": "BusinessApplication",
-              "applicationSubCategory": "Resume Analysis",
-              "operatingSystem": "Any",
-              "browserRequirements": "Requires a modern web browser",
-              "isAccessibleForFree": true,
-              "featureList": [
+              "@id":
+                "https://rayulumukku.com/projects/ai-resume-analyzer/#application",
+              name: "AI Resume Analyzer",
+              url: "https://rayulumukku.com/projects/ai-resume-analyzer/",
+              description:
+                "An AI-powered resume analyzer that evaluates ATS compatibility, identifies resume weaknesses, and provides actionable suggestions for improvement.",
+              applicationCategory: "BusinessApplication",
+              applicationSubCategory: "Resume Analysis",
+              operatingSystem: "Any",
+              browserRequirements: "Requires a modern web browser",
+              isAccessibleForFree: true,
+              featureList: [
                 "AI resume analysis",
                 "ATS compatibility score",
                 "Resume keyword analysis",
                 "Resume improvement suggestions",
-                "Resume weakness detection"
+                "Resume weakness detection",
               ],
-              "provider": {
+              provider: {
                 "@type": "Person",
                 "@id": "https://rayulumukku.com/#person",
-                "name": "Rayulu Mukku",
-                "url": "https://rayulumukku.com/"
-              }
-            })
+                name: "Rayulu Mukku",
+                url: "https://rayulumukku.com/",
+              },
+            }),
           }}
         />
       </head>
-      <body>
+      <body className="min-h-screen flex flex-col bg-surface-page text-dark-300">
         <script src="https://js.puter.com/v2/"></script>
-        {children}
-        <footer className="w-full bg-[#111111] border-t border-[#222222] py-4 px-8 flex items-center justify-center">
-          <p className="text-[#888888] text-xs">
-            Developed by{" "}
-            <a
-              href="https://rayulumukku.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white hover:text-[#DC001A] transition-colors font-semibold"
-            >
-              Rayulu Mukku
-            </a>
-          </p>
-        </footer>
+        <ThemeProvider>
+          <div className="flex-1 flex flex-col">{children}</div>
+          <Footer />
+        </ThemeProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -147,8 +159,8 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  let message = "Error";
+  let details = "An unexpected error occurred";
   let is404 = false;
   let stack: string | undefined;
 
@@ -156,7 +168,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     is404 = error.status === 404;
     message = is404 ? "404" : "Error";
     details = is404
-      ? "The requested page could not be found."
+      ? "The requested page could not be found"
       : error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
@@ -164,63 +176,56 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] flex flex-col justify-between">
+    <div className="flex-1 bg-surface-page flex flex-col">
       <Navbar />
 
-      <main className="flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
+      <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-16 text-center">
         <div className="relative mb-6">
           <span
-            className="text-9xl max-md:text-7xl font-extrabold text-[#111111] tracking-tighter opacity-90 select-none"
-            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            className="text-7xl sm:text-9xl font-semibold tabular-nums text-dark-300 tracking-tight select-none"
+            style={{ fontFamily: "var(--font-display)" }}
           >
             {message}
           </span>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="bg-[#DC001A] text-white text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-lg shadow-[#DC001A]/30">
-              {is404 ? "Page Not Found" : "Application Error"}
+          <div className="mt-2 flex items-center justify-center">
+            <span className="bg-brand-red text-white text-xs font-medium px-3 py-1 rounded-md">
+              {is404 ? "Page not found" : "Application error"}
             </span>
           </div>
         </div>
 
-        <h1
-          className="text-3xl max-md:text-2xl font-bold text-[#111111] mb-3 max-w-md"
-          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        >
-          {is404 ? "Lost your way?" : "Something went wrong"}
+        <h1 className="text-2xl sm:text-3xl font-semibold text-dark-300 mb-3 max-w-md">
+          {is404 ? "Page not found" : "Something went wrong"}
         </h1>
 
-        <p className="text-[#888888] text-base max-w-md mb-8 leading-relaxed">
+        <p className="text-brand-gray text-sm sm:text-base max-w-md mb-8 leading-relaxed">
           {details}
         </p>
 
         {stack && (
-          <pre className="w-full max-w-2xl p-4 bg-[#111111] text-red-400 rounded-xl overflow-x-auto text-left text-xs mb-8">
+          <pre className="w-full max-w-2xl p-4 bg-brand-dark text-badge-red rounded-xl overflow-x-auto text-left text-xs mb-8 border border-border-dark">
             <code>{stack}</code>
           </pre>
         )}
 
-        <div className="flex items-center gap-4 max-sm:flex-col w-full justify-center">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-sm sm:max-w-none">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 bg-[#DC001A] hover:bg-[#b50015] text-white font-bold px-7 py-3 rounded-xl text-sm transition-all shadow-md shadow-[#DC001A]/20"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-red hover:bg-brand-red-hover text-white font-semibold px-6 py-3 rounded-lg text-sm transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/40 focus-visible:ring-offset-2 active:scale-[0.98]"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <Home className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             Back to Home
           </Link>
 
           <Link
             to="/upload"
-            className="inline-flex items-center gap-2 bg-white hover:bg-[#EBEBEB] text-[#111111] border border-[#D4D4D4] font-semibold px-7 py-3 rounded-xl text-sm transition-all shadow-sm"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-surface-card hover:bg-surface-muted text-dark-300 border border-border-default font-medium px-6 py-3 rounded-lg text-sm transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/40 active:scale-[0.98]"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M12 16V8m0 0l-3 3m3-3l3 3M5 20h14" stroke="#111111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <Upload className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             Upload Resume
           </Link>
         </div>
       </main>
     </div>
   );
-}
+}
